@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+        }
+        .container {
+            width: 80%;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            margin-top: 50px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px #ccc;
+        }
+        h1 {
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        table th {
+            background: #333;
+            color: #fff;
+        }
+        .btn {
+            padding: 6px 12px;
+            text-decoration: none;
+            color: #fff;
+            border-radius: 5px;
+            margin: 2px;
+            display: inline-block;
+        }
+        .approve { background: green; }
+        .reject { background: red; }
+        .deactivate { background: orange; }
+        .status-pending { color: #856404; background: #fff3cd; padding: 4px 8px; border-radius: 4px; }
+        .status-approved { color: #155724; background: #d4edda; padding: 4px 8px; border-radius: 4px; }
+        .status-rejected { color: #721c24; background: #f8d7da; padding: 4px 8px; border-radius: 4px; }
+        .status-deactivated { color: #383d41; background: #e2e3e5; padding: 4px 8px; border-radius: 4px; }
+        .nav-links {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .nav-links a {
+            margin: 0 10px;
+            padding: 8px 16px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .nav-links a:hover {
+            background: #0056b3;
+        }
+        .shutdown-btn {
+            background: #dc3545 !important;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+        .shutdown-btn:hover {
+            background: #c82333 !important;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .warning-box h3 {
+            color: #856404;
+            margin: 0 0 10px 0;
+        }
+        .warning-box p {
+            color: #856404;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+        
+        <div class="nav-links">
+            <a href="{{ url_for('manage_items') }}">Manage Items</a>
+            <a href="{{ url_for('create_invoice') }}">Create Invoice</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+        
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            {% for user in users %}
+            <tr>
+                <td>{{ user[0] }}</td>
+                <td>{{ user[1] }}</td>
+                <td>{{ user[2] }}</td>
+                <td>
+                    {% if user[3] == 'pending' %}
+                        <span class="status-pending">Pending</span>
+                    {% elif user[3] == 'approved' %}
+                        <span class="status-approved">Approved</span>
+                    {% elif user[3] == 'rejected' %}
+                        <span class="status-rejected">Rejected</span>
+                    {% elif user[3] == 'deactivated' %}
+                        <span class="status-deactivated">Deactivated</span>
+                    {% else %}
+                        {{ user[3] }}
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user[2] != 'admin' %}
+                        {% if user[3] == 'pending' %}
+                            <a class="btn approve" href="{{ url_for('approve_user', user_id=user[0]) }}">Approve</a>
+                            <a class="btn reject" href="{{ url_for('reject_user', user_id=user[0]) }}">Reject</a>
+                        {% elif user[3] == 'approved' %}
+                            <a class="btn deactivate" href="{{ url_for('deactivate_user', user_id=user[0]) }}">Deactivate</a>
+                        {% elif user[3] == 'rejected' %}
+                            <a class="btn approve" href="{{ url_for('approve_user', user_id=user[0]) }}">Approve</a>
+                        {% elif user[3] == 'deactivated' %}
+                            <a class="btn approve" href="{{ url_for('approve_user', user_id=user[0]) }}">Reactivate</a>
+                        {% endif %}
+                    {% else %}
+                        <span style="color: #666;">Admin User</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        
+        <div class="warning-box">
+            <h3>⚠️ System Shutdown</h3>
+            <p>This action will delete the database and shut down the server. This cannot be undone!</p>
+            <button class="shutdown-btn" onclick="confirmShutdown()">Delete Database & Shutdown Server</button>
+        </div>
+    </div>
+    
+    <script>
+        function confirmShutdown() {
+            if (confirm('Are you sure you want to delete the database and shutdown the server? This action cannot be undone!')) {
+                if (confirm('Final confirmation: This will permanently delete all data and stop the server. Continue?')) {
+                    window.location.href = "{{ url_for('admin_shutdown') }}";
+                }
+            }
+        }
+    </script>
+</body>
+</html>
