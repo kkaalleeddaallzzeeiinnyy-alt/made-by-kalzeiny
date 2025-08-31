@@ -69,3 +69,4 @@ All notable changes to the Inventory Management System will be documented in thi
 - Multi-language support
 - Advanced search and filtering
 - Barcode scanning integration
+
